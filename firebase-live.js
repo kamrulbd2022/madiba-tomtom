@@ -482,7 +482,7 @@
             return '<div class="mtFareRow" data-search="'+esc2(search)+'" style="border:1px solid #e6ebf5;border-radius:14px;padding:12px 14px;margin:8px 0">'+html+'</div>';
           };
           var h='<input id="flSearch" placeholder="রুট বা স্ট্যান্ড খুঁজুন, যেমন: কালীগঞ্জ" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px">'
-            +'<p style="margin:0 0 12px;line-height:1.6">সব ভাড়াই <strong>পুরো গাড়ি রিজার্ভের</strong>। বিশেষ রুটে নিচের ঠিক করা ভাড়া। অন্য সব রুটে <strong>আনুমানিক রিজার্ভ ভাড়া</strong>: সড়ক দূরত্বের প্রতি কিমি ৳২৯, কাছের ৳১০-এ মিলিয়ে, সর্বনিম্ন ৳৫০।</p>'
+            +'<p style="margin:0 0 12px;line-height:1.6">সব ভাড়াই <strong>পুরো গাড়ি রিজার্ভের</strong>। বিশেষ রুটে নিচের ঠিক করা ভাড়া।</p>'
             +'<strong style="font-size:17px">বিশেষ রুটের রিজার্ভ ভাড়া</strong>';
           routes.forEach(function(r){
             h+=row(r[0]+' '+r[1],'<strong>'+r[0]+' – '+r[1]+'</strong><br>রিজার্ভ ভাড়া: <strong>৳'+bn(r[2])+'</strong>');

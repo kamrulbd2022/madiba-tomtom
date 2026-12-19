@@ -579,7 +579,7 @@ function updateFare(){
 /* ---------- ভাড়ার তালিকা (অ্যাডমিন) ---------- */
 function refreshFareViews(){
   $("adminFareCount").textContent="বিশেষ রুট "+bn(SPECIAL_ROUTES.length)+"টি · অন্য রুটে আনুমানিক রিজার্ভ ভাড়া";
-  var html='<p class="sub">অন্য সব রুটে আনুমানিক রিজার্ভ ভাড়া: সড়ক দূরত্বের প্রতি কিমি ৳২৯, কাছের ৳১০-এ মিলিয়ে, সর্বনিম্ন ৳৫০।</p>';
+  var html='';
   SPECIAL_ROUTES.forEach(function(r){
     html+='<div class="entered-item"><div class="grow"><strong>'+esc(r[0])+' → '+esc(r[1])+'</strong><br>'+
       'রিজার্ভ ভাড়া: '+money(r[2])+'</div></div>';
