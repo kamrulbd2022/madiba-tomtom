@@ -344,11 +344,54 @@
             var g=function(id){return ov.querySelector('#'+id).value.trim()};
             if(!g('rbName')||!g('rbMobile')){alert('নাম আর মোবাইল নম্বর লিখুন।');return}
             if(!g('rbFrom')||!g('rbTo')){alert('কোথা থেকে আর কোথায় যাবেন — স্ট্যান্ড বাছুন।');return}
-            db.collection('submissions').add({type:'রাইড বুকিং',name:g('rbName'),phone:g('rbMobile'),
-              message:'কোথা থেকে: '+g('rbFrom')+' | কোথায়: '+g('rbTo')+' | কখন: '+g('rbWhen'),
-              createdAt:firebase.firestore.FieldValue.serverTimestamp()})
-              .then(function(){ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>বুকিং পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন দেখে আপনার মোবাইলে যোগাযোগ করবে।</p>'})
-              .catch(function(){alert('পাঠানো হয়নি, আবার চেষ্টা করুন।')});
+            var fromS=g('rbFrom'),toS=g('rbTo'),pName=g('rbName'),pPhone=g('rbMobile'),whenS=g('rbWhen');
+            db.collection('submissions').add({type:'রাইড বুকিং',name:pName,phone:pPhone,
+              message:'কোথা থেকে: '+fromS+' | কোথায়: '+toS+' | কখন: '+whenS,
+              createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
+            db.collection('rides').add({status:'waiting',fromStand:fromS,toStand:toS,
+              passengerName:pName,passengerPhone:pPhone,when:whenS,
+              createdAtMs:Date.now(),expiresAtMs:Date.now()+10*60*1000})
+            .then(function(ref){
+              // অনুমোদিত চালকদের push (নিজের স্ট্যান্ড আগে)
+              db.collection('content').get().then(function(snap){
+                var all=[],same=[];
+                snap.forEach(function(doc){
+                  if(doc.id.indexOf('driver_')!==0)return;
+                  var d=doc.data();
+                  if(!d.pushToken||String(d.pushToken).indexOf('ExponentPushToken')!==0)return;
+                  all.push(d);
+                  if(d.standName===fromS||String(d.message||'').indexOf(fromS)>=0)same.push(d);
+                });
+                var targets=same.length?same:all;
+                if(targets.length){
+                  fetch('https://exp.host/--/api/v2/push/send',{method:'POST',mode:'no-cors',
+                    headers:{'Content-Type':'text/plain'},
+                    body:JSON.stringify(targets.map(function(d){return{to:d.pushToken,
+                      title:'নতুন রাইড এসেছে',body:fromS+' থেকে '+toS,
+                      sound:'default',priority:'high',channelId:'rides'}}))}).catch(function(){});
+                }
+              }).catch(function(){});
+              var started=Date.now();
+              ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>চালক খোঁজা হচ্ছে…</strong></p><p>একটু অপেক্ষা করুন, এই পেজটা খোলা রাখুন।</p>';
+              var timer=setInterval(function(){
+                if(!document.body.contains(ov)){clearInterval(timer);return}
+                ref.get().then(function(doc){
+                  var d=doc.data()||{};
+                  if(d.status==='accepted'){
+                    clearInterval(timer);
+                    ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>চালক রাইড নিয়েছেন।</strong></p>'
+                      +'<p>চালক: <strong>'+esc2(d.driverName)+'</strong><br>মোবাইল: '+esc2(d.driverPhone)+'</p>'
+                      +'<a href="tel:'+esc2(d.driverPhone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:800">ফোন করুন</a>';
+                  }else if(Date.now()-started>10*60*1000){
+                    clearInterval(timer);
+                    ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>এখন কোনো ড্রাইভার পাওয়া যাচ্ছে না।</strong></p><p>একটু পরে আবার চেষ্টা করুন।</p>';
+                  }
+                }).catch(function(){});
+              },5000);
+            })
+            .catch(function(){
+              ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>বুকিং পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন দেখে আপনার মোবাইলে যোগাযোগ করবে।</p>';
+            });
           };
         };
         var inpS='style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px"';
