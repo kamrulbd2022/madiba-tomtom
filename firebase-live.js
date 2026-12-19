@@ -300,12 +300,10 @@
             var h='';
             snap.forEach(function(doc){
               if(doc.id.indexOf('driver_')!==0)return;
-              var d=doc.data(),ph=String(d.phone||'').replace(/\D/g,'');
+              var d=doc.data();
               h+='<div style="border:1px solid #e6ebf5;border-radius:14px;padding:14px;margin:10px 0">'
                 +'<strong style="font-size:17px">'+esc2(d.name)+'</strong>'
-                +'<p style="margin:6px 0">'+esc2(d.message)+'</p>'
-                +'<a href="tel:'+esc2(d.phone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px">ফোন করুন</a>'
-                +'<a target="_blank" href="https://wa.me/'+ph+'" style="display:inline-block;background:#eef2fa;color:#10233f;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700">WhatsApp করুন</a></div>';
+                +'<p style="margin:6px 0">'+esc2(d.message)+'</p></div>';
             });
             ov.querySelector('#mtBody').innerHTML=h||'<p>এখনো কোনো অনুমোদিত চালক নেই।</p>';
           }).catch(function(){ov.querySelector('#mtBody').innerHTML='<p>এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।</p>'});
@@ -441,13 +439,9 @@
         };
 
         var driverCardHtml=function(d){
-          var ph=String(d.phone||'').replace(/\D/g,'');
-          var wa=ph.indexOf('88')===0?ph:'88'+ph;
           return '<div style="border:1px solid #e6ebf5;border-radius:14px;padding:14px;margin:10px 0">'
             +'<strong style="font-size:17px">'+esc2(d.name)+'</strong>'
-            +'<p style="margin:6px 0">'+esc2(d.message)+'</p>'
-            +'<a href="tel:'+esc2(d.phone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px">ফোন করুন</a>'
-            +'<a target="_blank" href="https://wa.me/'+wa+'" style="display:inline-block;background:#eef2fa;color:#10233f;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700">WhatsApp করুন</a></div>';
+            +'<p style="margin:6px 0">'+esc2(d.message)+'</p></div>';
         };
         var openDriverFinder=function(){
           var opts='<option value="">সব স্ট্যান্ড</option>'+standNames().map(function(n){
