@@ -379,7 +379,37 @@
                     clearInterval(timer);
                     ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>চালক রাইড নিয়েছেন।</strong></p>'
                       +'<p>চালক: <strong>'+esc2(d.driverName)+'</strong><br>মোবাইল: '+esc2(d.driverPhone)+'</p>'
-                      +'<a href="tel:'+esc2(d.driverPhone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:800">ফোন করুন</a>';
+                      +'<a href="tel:'+esc2(d.driverPhone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:800">ফোন করুন</a>'
+                      +'<h3 style="margin:18px 0 6px">💬 চালকের সঙ্গে চ্যাট</h3>'
+                      +'<div id="rideChatList" style="min-height:60px"><p>লোড হচ্ছে…</p></div>'
+                      +'<textarea id="rideChatText" rows="2" maxlength="500" placeholder="বার্তা লিখুন" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;font-size:16px;margin-top:10px"></textarea>'
+                      +'<button id="rideChatSend" style="width:100%;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;margin-top:8px">পাঠান</button>';
+                    // রাইড কনফার্মের পর যাত্রী-চালক চ্যাট: rides/{rideId}/messages
+                    var msgRef=ref.collection('messages');
+                    var loadRideChat=function(){
+                      if(!document.body.contains(ov)){clearInterval(chatTimer);return;}
+                      msgRef.orderBy('createdAtMs').limit(200).get().then(function(snap){
+                        var h='';
+                        snap.forEach(function(doc){var m=doc.data();var mine=m.sender==='passenger';
+                          h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+'"><div style="background:'+(mine?'#dcf2e3':'#eef2fa')+';border-radius:14px;padding:10px;margin:4px 0;max-width:85%">'
+                            +'<div style="font-size:12px;color:#5a6b87">'+(mine?'আপনি':'চালক')+'</div>'+esc2(m.text||'')+'</div></div>';});
+                        var box=ov.querySelector('#rideChatList');
+                        if(box)box.innerHTML=h||'<p>এখনো কোনো বার্তা নেই। নিচে লিখে পাঠান।</p>';
+                      }).catch(function(){
+                        var box=ov.querySelector('#rideChatList');
+                        if(box)box.innerHTML='<p>চ্যাট এখন খুলছে না। একটু পরে আবার চেষ্টা করুন।</p>';
+                      });
+                    };
+                    loadRideChat(); var chatTimer=setInterval(loadRideChat,4000);
+                    var lastRideSent=0;
+                    ov.querySelector('#rideChatSend').onclick=function(){
+                      var t=ov.querySelector('#rideChatText').value.trim();
+                      if(!t)return;
+                      if(Date.now()-lastRideSent<3000){alert('একটু ধীরে পাঠান।');return;}
+                      msgRef.add({sender:'passenger',text:t.slice(0,500),createdAtMs:Date.now()}).then(function(){
+                        lastRideSent=Date.now(); ov.querySelector('#rideChatText').value=''; loadRideChat();
+                      }).catch(function(){alert('পাঠানো হয়নি। আবার চেষ্টা করুন।');});
+                    };
                   }else if(Date.now()-started>10*60*1000){
                     clearInterval(timer);
                     ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>এখন কোনো ড্রাইভার পাওয়া যাচ্ছে না।</strong></p><p>একটু পরে আবার চেষ্টা করুন।</p>';
