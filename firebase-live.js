@@ -498,6 +498,51 @@
             ov.querySelector('#flEmpty').style.display=shown?'none':'';
           };
         };
+
+        // অ্যাডমিনের সঙ্গে লাইভ চ্যাট — লগইন ছাড়াই, শুধু নাম
+        var openChat=function(){
+          var chatId='',nm='',mob='';
+          try{chatId=localStorage.getItem('mtChatId')||'';
+              nm=localStorage.getItem('mtName')||'';mob=localStorage.getItem('mtMobile')||'';
+              if(!chatId){chatId='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,14);
+                localStorage.setItem('mtChatId',chatId);}}catch(e){
+              chatId='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,14);}
+          var ov=modal('💬 অ্যাডমিনের সঙ্গে চ্যাট',
+            '<label>আপনার নাম</label>'
+            +'<input id="chatName" placeholder="নাম লিখুন" value="'+esc2(nm)+'" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;font-size:16px;margin:6px 0">'
+            +'<label>মোবাইল নম্বর (ঐচ্ছিক)</label>'
+            +'<input id="chatMobile" type="tel" placeholder="দিলে অ্যাডমিন ফোন করতে পারবেন" value="'+esc2(mob)+'" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;font-size:16px;margin:6px 0">'
+            +'<div id="chatList" style="min-height:100px;margin-top:8px"><p>লোড হচ্ছে…</p></div>'
+            +'<textarea id="chatText" rows="2" maxlength="500" placeholder="বার্তা লিখুন" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;font-size:16px;margin-top:10px"></textarea>'
+            +'<button id="chatSend" style="width:100%;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;margin-top:8px">পাঠান</button>');
+          var ref=db.collection('chats').doc(chatId);
+          var load=function(){
+            if(!document.body.contains(ov)){clearInterval(timer);return;}
+            ref.collection('messages').orderBy('createdAtMs').limit(200).get().then(function(snap){
+              var h='';
+              snap.forEach(function(doc){var d=doc.data();var admin=d.sender==='admin';
+                h+='<div style="display:flex;justify-content:'+(admin?'flex-start':'flex-end')+'"><div style="background:'+(admin?'#eef2fa':'#dcf2e3')+';border-radius:14px;padding:10px;margin:4px 0;max-width:85%">'
+                  +'<div style="font-size:12px;color:#5a6b87">'+(admin?'অ্যাডমিন':'আপনি')+'</div>'+esc2(d.text||'')+'</div></div>';});
+              ov.querySelector('#chatList').innerHTML=h||'<p>এখনো কোনো বার্তা নেই। নিচে লিখে পাঠান।</p>';
+            }).catch(function(){ov.querySelector('#chatList').innerHTML='<p>চ্যাট এখন খুলছে না। একটু পরে আবার চেষ্টা করুন।</p>';});
+          };
+          load(); var timer=setInterval(load,4000);
+          var lastSent=0;
+          ov.querySelector('#chatSend').onclick=function(){
+            var name=ov.querySelector('#chatName').value.trim();
+            var mobile=ov.querySelector('#chatMobile').value.trim();
+            var t=ov.querySelector('#chatText').value.trim();
+            if(!name){alert('আগে আপনার নাম লিখুন।');return;}
+            if(!t)return;
+            if(Date.now()-lastSent<3000){alert('একটু ধীরে পাঠান।');return;}
+            try{localStorage.setItem('mtName',name);if(mobile)localStorage.setItem('mtMobile',mobile);}catch(e){}
+            var now=Date.now();
+            ref.collection('messages').add({sender:'user',text:t.slice(0,500),createdAtMs:now}).then(function(){
+              lastSent=Date.now(); ov.querySelector('#chatText').value='';
+              return ref.set({name:name,phone:mobile,role:'ওয়েব অতিথি',lastMessage:t.slice(0,120),lastAtMs:now,unreadAdmin:1},{merge:true});
+            }).then(load).catch(function(){alert('পাঠানো হয়নি। আবার চেষ্টা করুন।');});
+          };
+        };
         var menuBtn=document.createElement('button');
         menuBtn.textContent='☰ মেনু';
         menuBtn.style.cssText='position:fixed;left:14px;bottom:14px;z-index:99999;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
@@ -505,7 +550,7 @@
           var items=[['🚕 রাইড বুকিং','#c62828',openBooking],['🔍 চালক খুঁজুন স্ট্যান্ড অনুযায়ী','#1b7a3d',openDriverFinder],
             ['💰 ভাড়ার তালিকা','#c62828',openFareList],['👨‍✈️ অনুমোদিত চালক','#10233f',openDrivers],
             ['⭐ প্রিমিয়াম চালক','#f5b301',openPremium],['📢 বিজ্ঞাপন দিন','#6a1b9a',openAd],
-            ['🔎 আবেদনের অবস্থা দেখুন','#1b7a3d',openStatus]];
+            ['🔎 আবেদনের অবস্থা দেখুন','#1b7a3d',openStatus],['💬 অ্যাডমিনের সঙ্গে চ্যাট','#0b2a5b',openChat]];
           var ov=modal('মেনু',items.map(function(it,i){
             return '<button data-mi="'+i+'" style="width:100%;background:'+it[1]+';color:'+(it[1]==='#f5b301'?'#10233f':'#fff')+';border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;margin:6px 0">'+it[0]+'</button>';
           }).join(''));
