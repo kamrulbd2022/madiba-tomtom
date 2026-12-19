@@ -515,7 +515,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function standLabel(s){return s.name;}
 function fareKey(a,b){return a<b?a+"|"+b:b+"|"+a;}
 function getFare(a,b){return fares[fareKey(a,b)]||null;}
-function estimatedFare(km){return Math.max(50,Math.round(km*29/10)*10);}
+function estimatedFare(km){var t=[[2,30],[5,25],[10,20],[20,15],[Infinity,10]],fare=0,prev=0;for(var i=0;i<t.length;i++){var d=Math.min(km,t[i][0])-prev;if(d>0)fare+=d*t[i][1];prev=t[i][0];if(km<=t[i][0])break;}return Math.min(500,Math.max(50,Math.round(fare/10)*10));}
 function calc(from,to){
   var f=getFare(from,to);
   var total=f?f.reserve:(state.roadKm===null?null:estimatedFare(state.roadKm));
