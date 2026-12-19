@@ -220,12 +220,12 @@ details.fold[open]>summary:after{content:"⌃"}
 <a href="https://expo.dev/artifacts/eas/xTZW9DeuzFAZ0WjoyO9HjxL7-FrTR_unc_kXaHBNxRk.apk" style="display:block;text-align:center;background:#1b7a43;color:#fff;padding:16px;margin:16px;border-radius:14px;font-size:20px;font-weight:800;text-decoration:none">📱 অ্যাপ ডাউনলোড করুন (Android)</a><main class="stage">
   <section class="intro" aria-label="পরিচিতি">
     <span class="eyebrow">পুরো জকিগঞ্জ উপজেলা</span>
-    <h1>যাত্রী ডাকবেন,<br>চালক পাবেন।</h1>
+    <h1>যাত্রী ডাকবেন,<br>ক্যাপ্টেন পাবেন।</h1>
     <p>পুরো জকিগঞ্জের ৯টি ইউনিয়নের <strong>২০৭টি স্ট্যান্ড</strong> নিয়ে মাদিবা টমটম। স্ট্যান্ড থেকে স্ট্যান্ড বেছে রিজার্ভ ভাড়া দেখুন, তারপর টমটম ডাকুন। বিশেষ রুটে ঠিক করা রিজার্ভ ভাড়া, অন্য রুটে দূরত্ব অনুযায়ী আনুমানিক রিজার্ভ ভাড়া দেখানো হয়।</p>
     <ol class="intro-steps">
       <li><b>১</b><span><strong>যাত্রী:</strong> নাম, মোবাইল নম্বর ও ইমেইল দিয়ে আবেদন পাঠান। অ্যাডমিন অনুমোদন দেবেন।</span></li>
-      <li><b>২</b><span><strong>চালক:</strong> নিজের স্ট্যান্ডসহ আবেদন পাঠান। অ্যাডমিন অনুমোদন দিলে চালকের তালিকায় আসবেন।</span></li>
-      <li><b>৩</b><span><strong>অ্যাডমিন:</strong> যাত্রী ও চালকের আবেদন দেখে অনুমোদন বা বাতিল করুন।</span></li>
+      <li><b>২</b><span><strong>ক্যাপ্টেন:</strong> নিজের স্ট্যান্ডসহ আবেদন পাঠান। অ্যাডমিন অনুমোদন দিলে ক্যাপ্টেনের তালিকায় আসবেন।</span></li>
+      <li><b>৩</b><span><strong>অ্যাডমিন:</strong> যাত্রী ও ক্যাপ্টেনের আবেদন দেখে অনুমোদন বা বাতিল করুন।</span></li>
       <li><b>৪</b><span><strong>ভাড়া:</strong> পুরো গাড়ি রিজার্ভের ভাড়া। বিশেষ রুটে ঠিক করা ভাড়া, বাকি রুটে সড়ক দূরত্ব অনুযায়ী আনুমানিক ভাড়া।</span></li>
     </ol>
   </section>
@@ -248,7 +248,7 @@ details.fold[open]>summary:after{content:"⌃"}
 
       <div class="mode-tabs" role="tablist" aria-label="অ্যাপের মোড">
         <button id="tabPassenger" role="tab" aria-selected="true" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>যাত্রী</button>
-        <button id="tabDriver" role="tab" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M3.5 10h6M14.5 10h6"/></svg>চালক</button>
+        <button id="tabDriver" role="tab" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M3.5 10h6M14.5 10h6"/></svg>ক্যাপ্টেন</button>
         <button id="tabAdmin" role="tab" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 15h5"/></svg>অ্যাডমিন</button>
       </div>
 
@@ -270,7 +270,7 @@ details.fold[open]>summary:after{content:"⌃"}
         <div id="passHome">
           <div class="steps" aria-label="রাইডের ধাপ">
             <div class="step active" data-step="1"><i>১</i>স্ট্যান্ড</div>
-            <div class="step" data-step="2"><i>২</i>চালক</div>
+            <div class="step" data-step="2"><i>২</i>ক্যাপ্টেন</div>
           </div>
           <div class="route-places" aria-label="রুট">
               <div class="place-chip"><small id="chipFromUnion">কোথা থেকে</small><span id="chipFrom">—</span></div>
@@ -298,7 +298,7 @@ details.fold[open]>summary:after{content:"⌃"}
               <div class="fact main" style="grid-column:1/-1"><span id="reserveLabel">আনুমানিক রিজার্ভ ভাড়া</span><strong id="reserveOut" class="unset">হিসাব হচ্ছে…</strong></div>
             </div>
             <p class="fare-explain" id="fareExplain">সড়ক দূরত্ব অনুযায়ী আনুমানিক রিজার্ভ ভাড়া দেখানো হচ্ছে।</p>
-            <p class="fare-note">ভাড়া নগদে চালককে দেবেন। বিশেষ রুটে ঠিক করা ভাড়া, অন্য রুটে আনুমানিক ভাড়া — যাত্রার আগে চালকের সঙ্গে ভাড়া ঠিক করে নিন।</p>
+            <p class="fare-note">ভাড়া নগদে ক্যাপ্টেনকে দেবেন। বিশেষ রুটে ঠিক করা ভাড়া, অন্য রুটে আনুমানিক ভাড়া — যাত্রার আগে ক্যাপ্টেনের সঙ্গে ভাড়া ঠিক করে নিন।</p>
             <button class="primary" id="callTomtom" type="button">টমটম ডাকুন</button>
           </section>
 
@@ -310,8 +310,8 @@ details.fold[open]>summary:after{content:"⌃"}
           </section>
 
           <section id="passengerDriver" class="screen card center" hidden>
-            <h3>এখনো কোনো অনুমোদিত চালক নেই</h3>
-            <p class="sub">চালক হিসেবে আবেদন করুন। অনুমোদিত চালক এলে এখানে দেখা যাবে।</p>
+            <h3>এখনো কোনো অনুমোদিত ক্যাপ্টেন নেই</h3>
+            <p class="sub">ক্যাপ্টেন হিসেবে আবেদন করুন। অনুমোদিত ক্যাপ্টেন এলে এখানে দেখা যাবে।</p>
             <ul class="meta-list">
               <li><span>যাত্রা</span><strong id="driverRoute">—</strong></li>
               <li><span>রিজার্ভ ভাড়া (নগদ)</span><strong id="driverFare">—</strong></li>
@@ -323,9 +323,9 @@ details.fold[open]>summary:after{content:"⌃"}
 
       <!-- DRIVER -->
       <div id="driverPanel" class="panel" role="tabpanel" hidden>
-        <div class="sub-tabs" role="group" aria-label="চালকের অংশ">
+        <div class="sub-tabs" role="group" aria-label="ক্যাপ্টেনের অংশ">
           <button id="driverRideTab" type="button" aria-pressed="true">রাইডের কাজ</button>
-          <button id="driverRegTab" type="button" aria-pressed="false">চালক রেজিস্ট্রেশন</button>
+          <button id="driverRegTab" type="button" aria-pressed="false">ক্যাপ্টেন রেজিস্ট্রেশন</button>
         </div>
 
         <div id="driverRideSection">
@@ -350,11 +350,11 @@ details.fold[open]>summary:after{content:"⌃"}
 
         <div id="driverRegSection" hidden>
           <section class="card" style="margin-top:0" aria-labelledby="driverRegTitle">
-            <span class="tag green">চালক রেজিস্ট্রেশন</span>
-            <h3 id="driverRegTitle">চালক হিসেবে যোগ দিন</h3>
+            <span class="tag green">ক্যাপ্টেন রেজিস্ট্রেশন</span>
+            <h3 id="driverRegTitle">ক্যাপ্টেন হিসেবে যোগ দিন</h3>
             <p class="sub">আবেদন পাঠালে অ্যাডমিন যাচাই করে অনুমোদন দেবেন।</p>
             <div id="driverRegForm">
-              <div class="field"><label for="drvName">চালকের নাম</label><input id="drvName" type="text" autocomplete="name" placeholder="যেমন: অমল দাশ"></div>
+              <div class="field"><label for="drvName">ক্যাপ্টেনের নাম</label><input id="drvName" type="text" autocomplete="name" placeholder="যেমন: অমল দাশ"></div>
               <div class="field"><label for="drvMobile">মোবাইল নম্বর</label><input id="drvMobile" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></div>
               
               <div class="field"><label for="drvStand">আপনার নিজের স্ট্যান্ড</label><select id="drvStand"></select></div>
@@ -363,7 +363,7 @@ details.fold[open]>summary:after{content:"⌃"}
                   <select id="drvVehicle"><option>টমটম (ব্যাটারি চালিত)</option><option>সিএনজি অটোরিকশা</option><option>মিশুক</option><option>অন্যান্য</option></select></div>
                 <div class="field"><label for="drvColor">গাড়ির রঙ</label><input id="drvColor" type="text" placeholder="যেমন: সবুজ"></div>
               </div>
-              <div class="field"><label for="drvSeats">আসন সংখ্যা (চালক ছাড়া)</label>
+              <div class="field"><label for="drvSeats">আসন সংখ্যা (ক্যাপ্টেন ছাড়া)</label>
                 <select id="drvSeats"><option value="3">৩ জন</option><option value="4" selected>৪ জন</option><option value="5">৫ জন</option><option value="6">৬ জন</option></select></div>
               <div class="two-col">
                 <div class="field"><label for="drvNid">জাতীয় পরিচয়পত্র আছে?</label>
@@ -374,7 +374,7 @@ details.fold[open]>summary:after{content:"⌃"}
               <div class="field"><label for="drvPhoto">আপনার ছবি দিন</label>
                 <input id="drvPhoto" type="file" accept="image/*">
                 <p class="hint" id="photoHint">ছবি বেছে নিন।</p></div>
-              <label class="consent"><input type="checkbox" id="drvConsent"><span>আমি সম্মতি দিচ্ছি যে আমার তথ্য যাচাই করে MADIBA TOMTOM-এ চালক হিসেবে যোগ করা হোক এবং যাত্রীরা আমার নাম দেখতে পারবেন, নম্বর শুধু বুকিং গ্রহণের পর।</span></label>
+              <label class="consent"><input type="checkbox" id="drvConsent"><span>আমি সম্মতি দিচ্ছি যে আমার তথ্য যাচাই করে MADIBA TOMTOM-এ ক্যাপ্টেন হিসেবে যোগ করা হোক এবং যাত্রীরা আমার নাম দেখতে পারবেন, নম্বর শুধু বুকিং গ্রহণের পর।</span></label>
               <button class="primary" id="submitDriverReg" type="button">আবেদন পাঠান</button>
             </div>
             <div id="driverPending" hidden>
@@ -397,7 +397,7 @@ details.fold[open]>summary:after{content:"⌃"}
           <p class="sub">আবেদন এলে এখানে দেখা যাবে।</p>
           <div class="fare-grid">
             <div class="fact"><span>মোট যাত্রী</span><strong>এখনো নেই</strong></div>
-            <div class="fact"><span>মোট চালক</span><strong>এখনো নেই</strong></div>
+            <div class="fact"><span>মোট ক্যাপ্টেন</span><strong>এখনো নেই</strong></div>
             <div class="fact"><span>আজকের রাইড</span><strong>এখনো নেই</strong></div>
             <div class="fact"><span>অনুমোদনের অপেক্ষায়</span><strong id="pendingCount">০টি আবেদন</strong></div>
           </div>
@@ -405,7 +405,7 @@ details.fold[open]>summary:after{content:"⌃"}
         </section>
 
         <details class="fold" open>
-          <summary>নতুন চালকের আবেদন</summary>
+          <summary>নতুন ক্যাপ্টেনের আবেদন</summary>
           <div class="fold-body">
             <p class="sub" style="margin-bottom:8px">আবেদন দেখে অনুমোদন বা বাতিল করুন।</p>
             <div id="applicationsList"></div>
@@ -413,11 +413,11 @@ details.fold[open]>summary:after{content:"⌃"}
         </details>
 
         <details class="fold">
-          <summary>যাত্রী ও চালকের তালিকা</summary>
+          <summary>যাত্রী ও ক্যাপ্টেনের তালিকা</summary>
           <div class="fold-body">
             <h4 style="margin:4px 0 6px">যাত্রী</h4>
             <div id="passengerList"></div>
-            <h4 style="margin:16px 0 6px">চালক</h4>
+            <h4 style="margin:16px 0 6px">ক্যাপ্টেন</h4>
             <div id="driverList"></div>
           </div>
         </details>
@@ -444,7 +444,7 @@ details.fold[open]>summary:after{content:"⌃"}
           <summary>প্রিমিয়াম ও বিজ্ঞাপনের হিসাব</summary>
           <div class="fold-body">
             <div class="money-rows">
-              <div><span>প্রিমিয়াম চালক</span><strong>০ জন</strong></div>
+              <div><span>প্রিমিয়াম ক্যাপ্টেন</span><strong>০ জন</strong></div>
               <div><span>প্রিমিয়াম থেকে আয়</span><strong>এখনো নেই</strong></div>
               <div><span>চলমান বিজ্ঞাপন</span><strong>০টি</strong></div>
               <div><span>বিজ্ঞাপন থেকে আয়</span><strong>এখনো নেই</strong></div>
@@ -573,7 +573,7 @@ function updateFare(){
   setFact("reserveOut",same?null:c.total);
   $("fareExplain").textContent=same?"একই স্ট্যান্ড বেছে নিয়েছেন, তাই ভাড়া দেখানো যাচ্ছে না।":
     c.special?"এই রুটের ঠিক করা রিজার্ভ ভাড়া দেখানো হচ্ছে — উল্টো দিকেও একই ভাড়া।":
-    "সড়ক দূরত্ব অনুযায়ী আনুমানিক রিজার্ভ ভাড়া। যাত্রার আগে চালকের সঙ্গে ভাড়া ঠিক করে নিন।";
+    "সড়ক দূরত্ব অনুযায়ী আনুমানিক রিজার্ভ ভাড়া। যাত্রার আগে ক্যাপ্টেনের সঙ্গে ভাড়া ঠিক করে নিন।";
 }
 
 /* ---------- ভাড়ার তালিকা (অ্যাডমিন) ---------- */
@@ -647,13 +647,13 @@ $("callTomtom").addEventListener("click",function(){
     $("driverRoute").textContent=routeText(c);
     $("driverFare").textContent=fareText(c.total);
     showPassenger("passengerDriver",2);
-    toast("এখনো কোনো অনুমোদিত চালক নেই।");
+    toast("এখনো কোনো অনুমোদিত ক্যাপ্টেন নেই।");
   },1900);
 });
 $("cancelSearch").addEventListener("click",function(){clearTimeout(state.searchTimer);showPassenger("passengerPlan",1);toast("টমটম ডাকা বাতিল করা হয়েছে।");});
 $("cancelRide").addEventListener("click",function(){showPassenger("passengerPlan",1);toast("রাইড বাতিল করা হয়েছে।");});
 
-/* ---------- চালক রাইড ফ্লো ---------- */
+/* ---------- ক্যাপ্টেন রাইড ফ্লো ---------- */
 function showDriver(id){
   ["driverOffline","driverWaiting"].forEach(function(s){$(s).hidden=s!==id;});
 }
@@ -669,7 +669,7 @@ function setOnline(online){
 $("onlineSwitch").addEventListener("click",function(){setOnline(!state.online);});
 $("goOnline").addEventListener("click",function(){setOnline(true);});
 
-/* ---------- চালক রেজিস্ট্রেশন ---------- */
+/* ---------- ক্যাপ্টেন রেজিস্ট্রেশন ---------- */
 function showDriverSection(reg){
   $("driverRideTab").setAttribute("aria-pressed",reg?"false":"true");
   $("driverRegTab").setAttribute("aria-pressed",reg?"true":"false");
@@ -685,7 +685,7 @@ $("drvPhoto").addEventListener("change",function(){
 });
 $("submitDriverReg").addEventListener("click",function(){
   var name=$("drvName").value.trim(),mobile=$("drvMobile").value.replace(/[^0-9]/g,"");
-  if(!name){toast("চালকের নাম লিখুন।");$("drvName").focus();return;}
+  if(!name){toast("ক্যাপ্টেনের নাম লিখুন।");$("drvName").focus();return;}
   if(mobile.length<10){toast("সঠিক মোবাইল নম্বর লিখুন।");$("drvMobile").focus();return;}
   if(!$("drvColor").value.trim()){toast("গাড়ির রঙ লিখুন।");$("drvColor").focus();return;}
   if(!$("drvConsent").checked){toast("সম্মতির ঘরে টিক দিন।");return;}
@@ -695,7 +695,7 @@ $("submitDriverReg").addEventListener("click",function(){
     docs:"পরিচয়পত্র: "+$("drvNid").value+" • লাইসেন্স: "+$("drvLicense").value,status:"pending"};
   applications.unshift(app);renderApplications();
   $("driverRegForm").hidden=true;$("driverPending").hidden=false;
-  $("pendingText").textContent=name+", আপনার আবেদন পাঠানো হয়েছে। অ্যাডমিন অনুমোদন দিলে চালকের তালিকায় আসবেন।";
+  $("pendingText").textContent=name+", আপনার আবেদন পাঠানো হয়েছে। অ্যাডমিন অনুমোদন দিলে ক্যাপ্টেনের তালিকায় আসবেন।";
   $("pendingMeta").innerHTML=
     "<li><span>নিজের স্ট্যান্ড</span><strong>"+esc(app.stand)+"</strong></li>"+
     "<li><span>গাড়ি</span><strong>"+esc(app.vehicle)+"</strong></li>"+
@@ -715,7 +715,7 @@ function statusPill(st){
 function renderApplications(){
   var pending=applications.filter(function(a){return a.status==="pending";}).length;
   $("pendingCount").textContent=bn(pending)+"টি আবেদন";
-  if(!applications.length){$("applicationsList").innerHTML='<div class="list-item"><strong>এখনো কোনো চালকের আবেদন নেই।</strong><span>চালক হিসেবে আবেদন করলে এখানে আসবে।</span></div>';return;}
+  if(!applications.length){$("applicationsList").innerHTML='<div class="list-item"><strong>এখনো কোনো ক্যাপ্টেনের আবেদন নেই।</strong><span>ক্যাপ্টেন হিসেবে আবেদন করলে এখানে আসবে।</span></div>';return;}
   $("applicationsList").innerHTML=applications.map(function(a,i){
     return '<div class="list-item"><strong>'+esc(a.name)+'</strong>'+
       '<span>মোবাইল: '+esc(a.mobile)+' • '+esc(a.union)+'</span>'+
@@ -770,7 +770,7 @@ fillStandSelect($("drvStand"),0,"s1");
 setPassengerRoute("s92","s140"); /* বাবুর বাজার → সোনাসার বাজার: বিশেষ রুট */
 renderApplications();
 renderSimpleList("passengerList",passengerRows,"এখনো কোনো যাত্রী নেই।");
-renderSimpleList("driverList",driverRows,"এখনো কোনো অনুমোদিত চালক নেই।");
+renderSimpleList("driverList",driverRows,"এখনো কোনো অনুমোদিত ক্যাপ্টেন নেই।");
 renderSimpleList("rideList",rideRows,"এখনো কোনো রাইড নেই।");
 renderComplaints();
 refreshFareViews();

@@ -66,10 +66,10 @@ a{color:#0b2a5b;font-weight:700}
   </section>
 
   <section class="card" id="notifyCard" style="display:none">
-    <h2 style="margin-top:0">চালকদের নোটিফিকেশন পাঠান</h2>
-    <p class="meta">অনুমোদিত চালকের ফোনে শব্দসহ বার্তা যাবে। যার অ্যাপে নোটিফিকেশন চালু নেই, তার কাছে যাবে না।</p>
+    <h2 style="margin-top:0">ক্যাপ্টেনদের নোটিফিকেশন পাঠান</h2>
+    <p class="meta">অনুমোদিত ক্যাপ্টেনের ফোনে শব্দসহ বার্তা যাবে। যার অ্যাপে নোটিফিকেশন চালু নেই, তার কাছে যাবে না।</p>
     <label>কাকে পাঠাবেন</label>
-    <select id="notifyTo"><option value="all">সব অনুমোদিত চালক</option></select>
+    <select id="notifyTo"><option value="all">সব অনুমোদিত ক্যাপ্টেন</option></select>
     <div class="msg" id="notifyDrivers"></div>
     <label>শিরোনাম</label>
     <input id="notifyTitle" placeholder="যেমন: মাদিবা টমটম">
@@ -102,6 +102,16 @@ a{color:#0b2a5b;font-weight:700}
       <textarea id="chatReply" rows="2" placeholder="উত্তর লিখুন"></textarea>
       <button id="chatSend" class="gold">উত্তর পাঠান</button>
       <div class="msg" id="chatMsg"></div>
+    </div>
+  </section>
+  <section class="card" id="rideChatCard" style="display:none">
+    <div class="row"><h2 style="margin:0">🚕 যাত্রী-ক্যাপ্টেন চ্যাট <span class="badge" id="rideChatBadge">০</span></h2>
+    <button class="ghost small" id="rideChatRefresh">আবার লোড করুন</button></div>
+    <p class="meta">রাইড কনফার্মের পর যাত্রী আর ক্যাপ্টেন কে কী লিখেছেন, এখানে শুধু দেখা যাবে।</p>
+    <div id="rideChatList"><p class="meta">লোড হচ্ছে…</p></div>
+    <div id="rideChatBox" style="display:none;border-top:1px solid #e6ebf5;margin-top:12px;padding-top:12px">
+      <h3 id="rideChatWho" style="margin:0 0 8px"></h3>
+      <div id="rideChatMsgs"></div>
     </div>
   </section>
 </main>
@@ -147,7 +157,8 @@ auth.onAuthStateChanged(function(user){
   $('notifyCard').style.display=admin?'block':'none';
   $('notifyPassengerCard').style.display=admin?'block':'none';
   $('chatCard').style.display=admin?'block':'none';
-  if(admin){$('who').textContent='লগইন করেছেন: '+user.email;loadList();loadNotifyDrivers();loadNotifyPassengers();loadChats();if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(loadChats,8000)}
+  $('rideChatCard').style.display=admin?'block':'none';
+  if(admin){$('who').textContent='লগইন করেছেন: '+user.email;loadList();loadNotifyDrivers();loadNotifyPassengers();loadChats();loadRideChats();if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(function(){loadChats();loadRideChats()},15000)}
   else if(user){setMsg('loginMsg','এই ইমেইল অ্যাডমিন নয়।',false);auth.signOut()}
 });
 var currentFilter='pending';
@@ -170,7 +181,7 @@ function loadList(){
       shown++;
       var when=d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleString('bn-BD'):'';
       var st=d.status==='approved'?'অনুমোদিত':(d.status==='rejected'?'বাতিল':'অনুমোদনের অপেক্ষায়');
-      html+='<div class="sub-item"><div class="row"><strong>'+esc(d.name||'নাম নেই')+'</strong><span class="badge">'+esc(d.type||'যোগাযোগ')+'</span></div>'
+      html+='<div class="sub-item"><div class="row"><strong>'+esc(d.name||'নাম নেই')+'</strong><span class="badge">'+esc(String(d.type||'যোগাযোগ').replace(/চালক/g,'ক্যাপ্টেন'))+'</span></div>'
         +'<p class="meta">অবস্থা: <strong>'+st+'</strong></p>'
         +(d.phone?'<p>মোবাইল: '+esc(d.phone)+' · <a href="tel:'+esc(d.phone)+'">ফোন করুন</a> · <a target="_blank" href="https://wa.me/'+esc(String(d.phone).replace(/\D/g,''))+'">WhatsApp করুন</a></p>':'')
         +(d.package?'<p>প্যাকেজ: '+esc(d.package)+'</p>':'')
@@ -187,7 +198,7 @@ function loadList(){
         var st=btn.getAttribute('data-status'),ph=String(btn.getAttribute('data-phone')||'').replace(/\D/g,'');
         db.collection('submissions').doc(btn.getAttribute('data-id')).update({status:st})
           .then(function(){if(!ph)return;var jobs=[db.collection('content').doc('status_'+ph).set({status:st,type:btn.getAttribute('data-type')||''})];
-            if((btn.getAttribute('data-type')||'').indexOf('চালক')>=0){
+            var _tp=btn.getAttribute('data-type')||'';if(_tp.indexOf('ক্যাপ্টেন')>=0||_tp.indexOf('চালক')>=0){
               if(st==='approved')jobs.push(db.collection('content').doc('driver_'+ph).set({name:btn.getAttribute('data-name')||'',phone:btn.getAttribute('data-phone')||'',message:btn.getAttribute('data-msg')||''},{merge:true}));
               else jobs.push(db.collection('content').doc('driver_'+ph).delete());
             }
@@ -215,27 +226,27 @@ function loadNotifyDrivers(){
       notifyDrivers.push({id:doc.id,name:d.name||'নাম নেই',phone:d.phone||'',stand:d.standName||'',token:d.pushToken||''});
     });
     var sel=$('notifyTo');
-    sel.innerHTML='<option value="all">সব অনুমোদিত চালক ('+bn(notifyDrivers.length)+'জন)</option>'
+    sel.innerHTML='<option value="all">সব অনুমোদিত ক্যাপ্টেন ('+bn(notifyDrivers.length)+'জন)</option>'
       +notifyDrivers.map(function(d){return '<option value="'+esc(d.id)+'">'+esc(d.name)+(d.stand?' — '+esc(d.stand):'')+(d.token?'':' (নোটিফিকেশন চালু নেই)')+'</option>'}).join('');
     var withToken=notifyDrivers.filter(function(d){return String(d.token).indexOf('ExponentPushToken')===0}).length;
-    setMsg('notifyDrivers','অনুমোদিত চালক '+bn(notifyDrivers.length)+'জন, নোটিফিকেশন চালু আছে '+bn(withToken)+'জনের।',withToken>0);
-  }).catch(function(e){setMsg('notifyDrivers','চালকের তালিকা আনা যায়নি। '+errBn(e),false)});
+    setMsg('notifyDrivers','অনুমোদিত ক্যাপ্টেন '+bn(notifyDrivers.length)+'জন, নোটিফিকেশন চালু আছে '+bn(withToken)+'জনের।',withToken>0);
+  }).catch(function(e){setMsg('notifyDrivers','ক্যাপ্টেনের তালিকা আনা যায়নি। '+errBn(e),false)});
 }
 $('notifyBtn').onclick=function(){
   var title=$('notifyTitle').value.trim(),body=$('notifyBody').value.trim(),to=$('notifyTo').value;
   if(!title||!body){setMsg('notifyMsg','শিরোনাম আর বার্তা লিখুন।',false);return}
   var chosen=to==='all'?notifyDrivers:notifyDrivers.filter(function(d){return d.id===to});
   var targets=chosen.filter(function(d){return String(d.token).indexOf('ExponentPushToken')===0});
-  if(!chosen.length){setMsg('notifyMsg','কোনো অনুমোদিত চালক নেই।',false);return}
-  if(!targets.length){setMsg('notifyMsg','পাঠানো যায়নি — এই চালকের অ্যাপে নোটিফিকেশন চালু নেই। চালককে অ্যাপে ঢুকে “রাইডের নোটিফিকেশন চালু করুন” চাপতে বলুন।',false);return}
-  if(!confirm(bn(targets.length)+'জন চালককে নোটিফিকেশন পাঠাবেন?'))return;
+  if(!chosen.length){setMsg('notifyMsg','কোনো অনুমোদিত ক্যাপ্টেন নেই।',false);return}
+  if(!targets.length){setMsg('notifyMsg','পাঠানো যায়নি — এই ক্যাপ্টেনের অ্যাপে নোটিফিকেশন চালু নেই। ক্যাপ্টেনকে অ্যাপে ঢুকে “রাইডের নোটিফিকেশন চালু করুন” চাপতে বলুন।',false);return}
+  if(!confirm(bn(targets.length)+'জন ক্যাপ্টেনকে নোটিফিকেশন পাঠাবেন?'))return;
   $('notifyBtn').disabled=true;
   fetch('https://exp.host/--/api/v2/push/send',{method:'POST',mode:'no-cors',
     headers:{'Content-Type':'text/plain'},
     body:JSON.stringify(targets.map(function(d){return{to:d.token,title:title,body:body,sound:'default',priority:'high',channelId:'rides'}}))})
   .then(function(){
     var noToken=chosen.length-targets.length;
-    setMsg('notifyMsg','নোটিফিকেশন পাঠানো হয়েছে '+bn(targets.length)+'জন চালককে।'+(noToken?' '+bn(noToken)+'জনের নোটিফিকেশন চালু নেই, তাদের কাছে যায়নি।':''),true);
+    setMsg('notifyMsg','নোটিফিকেশন পাঠানো হয়েছে '+bn(targets.length)+'জন ক্যাপ্টেনকে।'+(noToken?' '+bn(noToken)+'জনের নোটিফিকেশন চালু নেই, তাদের কাছে যায়নি।':''),true);
   })
   .catch(function(){setMsg('notifyMsg','পাঠানো হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',false)})
   .then(function(){$('notifyBtn').disabled=false});
@@ -277,7 +288,7 @@ $('notifyPBtn').onclick=function(){
   .then(function(){$('notifyPBtn').disabled=false});
 };
 
-// ---- লাইভ চ্যাট: চালক/যাত্রীর বার্তা, উত্তর, push ----
+// ---- লাইভ চ্যাট: ক্যাপ্টেন/যাত্রীর বার্তা, উত্তর, push ----
 var chatTimer=null, openChatId=null, chatUsers={};
 function loadChats(){
   db.collection('chats').orderBy('lastAtMs','desc').limit(100).get().then(function(snap){
@@ -332,7 +343,7 @@ $('chatSend').onclick=function(){
   })
   .then(function(){
     setMsg('chatMsg','উত্তর পাঠানো হয়েছে।',true); loadChatMsgs();
-    // চালক/যাত্রীর ফোনে push (টোকেন থাকলে; চালকের টোকেন content/driver_<phone>-এ)
+    // ক্যাপ্টেন/যাত্রীর ফোনে push (টোকেন থাকলে; ক্যাপ্টেনের টোকেন content/driver_<phone>-এ)
     var d=chatUsers[openChatId]||{};
     var token=d.pushToken||'';
     var sendPush=function(tok){
@@ -349,6 +360,66 @@ $('chatSend').onclick=function(){
   })
   .catch(function(e){setMsg('chatMsg','পাঠানো হয়নি। '+errBn(e),false)});
 };
+
+// ---- যাত্রী-ক্যাপ্টেন রাইড চ্যাট: অ্যাডমিন শুধু দেখবেন (read-only) ----
+var openRideId=null, rideChats={};
+function loadRideChats(){
+  db.collection('rides').orderBy('createdAtMs','desc').limit(50).get().then(function(snap){
+    var rides=[];
+    snap.forEach(function(doc){var d=doc.data();
+      if(d.status==='accepted')rides.push({id:doc.id,d:d});});
+    rides=rides.slice(0,30);
+    // কোন রাইডে বার্তা আছে দেখা (প্রতিটিতে ১টি করে)
+    return Promise.all(rides.map(function(r){
+      return db.collection('rides').doc(r.id).collection('messages').limit(1).get()
+        .then(function(ms){r.hasMsg=!ms.empty}).catch(function(){r.hasMsg=false});
+    })).then(function(){return rides});
+  }).then(function(rides){
+    var withMsg=rides.filter(function(r){return r.hasMsg});
+    $('rideChatBadge').textContent=bn(withMsg.length);
+    if(!rides.length){$('rideChatList').innerHTML='<p class="meta">এখনো কোনো কনফার্ম হওয়া রাইড নেই।</p>';return}
+    var html='';
+    rides.forEach(function(r){var d=r.d;rideChats[r.id]=d;
+      var when=d.createdAtMs?new Date(d.createdAtMs).toLocaleString('bn-BD'):'';
+      html+='<div class="sub-item"><div class="row"><strong>'+esc(d.passengerName||'যাত্রী')+' ↔ '+esc(d.driverName||'ক্যাপ্টেন')+'</strong>'
+        +'<span class="badge">'+(r.hasMsg?'💬 বার্তা আছে':'বার্তা নেই')+'</span></div>'
+        +'<p>'+esc(d.fromStand||'')+' → '+esc(d.toStand||'')+(d.fareTaka?' · ভাড়া ৳'+bn(d.fareTaka):'')+'</p>'
+        +'<p class="meta">যাত্রী: '+esc(d.passengerName||'')+(d.passengerPhone?' · '+esc(d.passengerPhone):'')
+        +'<br>ক্যাপ্টেন: '+esc(d.driverName||'')+(d.driverPhone?' · '+esc(d.driverPhone):'')
+        +'<br>'+esc(when)+'</p>'
+        +'<button class="approve small" data-ridechat="'+r.id+'">চ্যাট দেখুন</button></div>';
+    });
+    $('rideChatList').innerHTML=html;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ridechat]'),function(b){
+      b.onclick=function(){openRideChat(b.getAttribute('data-ridechat'))};
+    });
+    if(openRideId)loadRideChatMsgs();
+  }).catch(function(e){$('rideChatList').innerHTML='<p class="meta">রাইড চ্যাট লোড হয়নি। '+esc(errBn(e))+'</p>'});
+}
+function openRideChat(id){
+  openRideId=id;
+  var d=rideChats[id]||{};
+  $('rideChatBox').style.display='block';
+  $('rideChatWho').textContent=(d.passengerName||'যাত্রী')+' ↔ '+(d.driverName||'ক্যাপ্টেন')
+    +' · '+(d.fromStand||'')+' → '+(d.toStand||'');
+  loadRideChatMsgs();
+  $('rideChatBox').scrollIntoView({behavior:'smooth'});
+}
+function loadRideChatMsgs(){
+  if(!openRideId)return;
+  var d=rideChats[openRideId]||{};
+  db.collection('rides').doc(openRideId).collection('messages').orderBy('createdAtMs').limit(200).get()
+  .then(function(snap){
+    var html='';
+    snap.forEach(function(doc){var m=doc.data();var pax=m.sender==='passenger';
+      var who=pax?('যাত্রী: '+(d.passengerName||'')):('ক্যাপ্টেন: '+(d.driverName||''));
+      var when=m.createdAtMs?new Date(m.createdAtMs).toLocaleString('bn-BD'):'';
+      html+='<div style="display:flex;justify-content:'+(pax?'flex-start':'flex-end')+'"><div style="background:'+(pax?'#eef2fa':'#dcf2e3')+';border-radius:14px;padding:10px;margin:4px 0;max-width:85%">'
+        +'<div class="meta">'+esc(who)+(when?' · '+esc(when):'')+'</div>'+esc(m.text||'')+'</div></div>';});
+    $('rideChatMsgs').innerHTML=html||'<p class="meta">এই রাইডে এখনো কোনো বার্তা নেই।</p>';
+  }).catch(function(e){$('rideChatMsgs').innerHTML='<p class="meta">চ্যাট লোড হয়নি। '+esc(errBn(e))+'</p>'});
+}
+$('rideChatRefresh').onclick=loadRideChats;
 </script>
 </body>
 </html>
