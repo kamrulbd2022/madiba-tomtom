@@ -67,6 +67,7 @@ a{color:#0b2a5b;font-weight:700}
 
   <section class="card" id="notifyCard" style="display:none">
     <h2 style="margin-top:0">ক্যাপ্টেনদের নোটিফিকেশন পাঠান</h2>
+    <div id="onlineCaptains" class="msg">ক্যাপ্টেনদের অনলাইন অবস্থা লোড হচ্ছে…</div>
     <p class="meta">অনুমোদিত ক্যাপ্টেনের ফোনে শব্দসহ বার্তা যাবে। যার অ্যাপে নোটিফিকেশন চালু নেই, তার কাছে যাবে না।</p>
     <label>কাকে পাঠাবেন</label>
     <select id="notifyTo"><option value="all">সব অনুমোদিত ক্যাপ্টেন</option></select>
@@ -158,7 +159,7 @@ auth.onAuthStateChanged(function(user){
   $('notifyPassengerCard').style.display=admin?'block':'none';
   $('chatCard').style.display=admin?'block':'none';
   $('rideChatCard').style.display=admin?'block':'none';
-  if(admin){$('who').textContent='লগইন করেছেন: '+user.email;loadList();loadNotifyDrivers();loadNotifyPassengers();loadChats();loadRideChats();if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(function(){loadChats();loadRideChats()},15000)}
+  if(admin){$('who').textContent='লগইন করেছেন: '+user.email;loadList();loadNotifyDrivers();loadNotifyPassengers();loadChats();loadRideChats();if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(function(){loadChats();loadRideChats();loadNotifyDrivers()},60000)}
   else if(user){setMsg('loginMsg','এই ইমেইল অ্যাডমিন নয়।',false);auth.signOut()}
 });
 var currentFilter='pending';
@@ -223,11 +224,19 @@ function loadNotifyDrivers(){
     snap.forEach(function(doc){
       if(doc.id.indexOf('driver_')!==0)return;
       var d=doc.data();
-      notifyDrivers.push({id:doc.id,name:d.name||'নাম নেই',phone:d.phone||'',stand:d.standName||'',token:d.pushToken||''});
+      notifyDrivers.push({id:doc.id,name:d.name||'নাম নেই',phone:d.phone||'',stand:d.standName||'',token:d.pushToken||'',online:d.online===true,lastSeenMs:d.lastSeenMs||0});
     });
+    var isOn=function(d){return d.online&&d.lastSeenMs&&(Date.now()-Number(d.lastSeenMs)<15*60*1000)};
+    notifyDrivers.sort(function(a,b){return (isOn(b)?1:0)-(isOn(a)?1:0)});
+    var onCount=notifyDrivers.filter(isOn).length;
+    $('onlineCaptains').innerHTML='<strong>🟢 এখন অনলাইনে আছেন: '+bn(onCount)+'জন ক্যাপ্টেন</strong>'
+      +(notifyDrivers.length?'<br>'+notifyDrivers.map(function(d){
+          return (isOn(d)?'🟢 অনলাইন':'⚪ অফলাইন')+' · '+esc(d.name)+(d.stand?' — '+esc(d.stand):'');
+        }).join('<br>'):'');
+    $('onlineCaptains').className='msg '+(onCount>0?'ok':'');
     var sel=$('notifyTo');
     sel.innerHTML='<option value="all">সব অনুমোদিত ক্যাপ্টেন ('+bn(notifyDrivers.length)+'জন)</option>'
-      +notifyDrivers.map(function(d){return '<option value="'+esc(d.id)+'">'+esc(d.name)+(d.stand?' — '+esc(d.stand):'')+(d.token?'':' (নোটিফিকেশন চালু নেই)')+'</option>'}).join('');
+      +notifyDrivers.map(function(d){return '<option value="'+esc(d.id)+'">'+(isOn(d)?'🟢 অনলাইন':'⚪ অফলাইন')+' · '+esc(d.name)+(d.stand?' — '+esc(d.stand):'')+(d.token?'':' (নোটিফিকেশন চালু নেই)')+'</option>'}).join('');
     var withToken=notifyDrivers.filter(function(d){return String(d.token).indexOf('ExponentPushToken')===0}).length;
     setMsg('notifyDrivers','অনুমোদিত ক্যাপ্টেন '+bn(notifyDrivers.length)+'জন, নোটিফিকেশন চালু আছে '+bn(withToken)+'জনের।',withToken>0);
   }).catch(function(e){setMsg('notifyDrivers','ক্যাপ্টেনের তালিকা আনা যায়নি। '+errBn(e),false)});

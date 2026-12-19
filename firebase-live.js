@@ -282,6 +282,12 @@
         });
 
         var esc2=function(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+        var FARE_NOTE='কাছে ক্যাপ্টেন না থাকলে দূরের ক্যাপ্টেন আসতে পারেন। তখন ভাড়া যাত্রী ও ক্যাপ্টেন নিজেরা কথা বলে ঠিক করবেন — দেখানো ভাড়া আনুমানিক, ফিক্সড নয়।';
+        var captainOnline=function(d){return !!(d&&d.online===true&&d.lastSeenMs&&(Date.now()-Number(d.lastSeenMs)<15*60*1000))};
+        var onlineBadge=function(d){return captainOnline(d)
+          ?'<span style="color:#1b7a3d;font-weight:800">🟢 অনলাইন</span>'
+          :'<span style="color:#8a97ad;font-weight:700">⚪ অফলাইন</span>'};
+        var sortOnlineFirst=function(list){return list.sort(function(a,b){return (captainOnline(b)?1:0)-(captainOnline(a)?1:0)})};
         var modal=function(title,bodyHtml){
           var ov=document.createElement('div');
           ov.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
@@ -297,15 +303,21 @@
         var openDrivers=function(){
           var ov=modal('অনুমোদিত ক্যাপ্টেন','<p>লোড হচ্ছে…</p>');
           db.collection('content').get().then(function(snap){
-            var h='';
+            var list=[];
             snap.forEach(function(doc){
               if(doc.id.indexOf('driver_')!==0)return;
-              var d=doc.data();
+              list.push(doc.data());
+            });
+            sortOnlineFirst(list);
+            var onCount=list.filter(captainOnline).length;
+            var h='<p style="font-weight:800;color:#1b7a3d">🟢 এখন অনলাইনে আছেন: '+onCount+'জন ক্যাপ্টেন</p>';
+            list.forEach(function(d){
               h+='<div style="border:1px solid #e6ebf5;border-radius:14px;padding:14px;margin:10px 0">'
-                +'<strong style="font-size:17px">'+esc2(d.name)+'</strong>'
+                +onlineBadge(d)+' <strong style="font-size:17px">'+esc2(d.name)+'</strong>'
+                +(d.standName?'<p style="margin:6px 0">'+esc2(d.standName)+'</p>':'')
                 +'<p style="margin:6px 0">'+esc2(d.message)+'</p></div>';
             });
-            ov.querySelector('#mtBody').innerHTML=h||'<p>এখনো কোনো অনুমোদিত ক্যাপ্টেন নেই।</p>';
+            ov.querySelector('#mtBody').innerHTML=list.length?h:'<p>এখনো কোনো অনুমোদিত ক্যাপ্টেন নেই।</p>';
           }).catch(function(){ov.querySelector('#mtBody').innerHTML='<p>এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।</p>'});
         };
         var FALLBACK_STANDS=["শাহগলী বাজার", "ঘাটের বাজার", "লক্ষিবাজার", "রাধার বাজার", "রঘুরাশি বাজার", "মাদ্রাসা বাজার", "মাছুম বাজার", "মইয়াখালী বাজার", "ভিঙ্গের বাজার", "বীরশ্রী ইউনিয়ন বাজার", "টুকের বাজার", "বরইতল পয়েন্ট", "আটগ্রাম স্টেশন বাজার", "আটগ্রাম বাজার", "বৈরাগী বাজার", "চৌধুরী বাজার", "রতনগঞ্জ বাজার", "আটগ্রাম বাস স্টেশন", "গোটারগ্রাম পয়েন্ট", "দরগাবাহারপুর", "নানদিশ্রি", "ভুইয়ার বাজার", "ঈদগাহ বাজার", "লেংড়ার দোকান", "বাবুর বাজার", "থানাবাজার", "পল্লীশ্রী বাজার", "ঘেচুয়া টম টম ষ্টেশন", "বিলপার রাস্তার মুখ", "ইলাবাজ", "ইলাবাজ টম টম ষ্টেসন", "বিলোপার ব্রিজ", "শষ্যকুড়ি", "খারিজা", "টিলারগ্রাম", "গন্ডারগড়", "মির্জারচক", "কামালগঞ্জ বাজার", "গঙ্গাজল বাজার", "সোনাসার বাজার", "শরীফগঞ্জ বাজার", "বারঠাকুরী বাজার", "নয়াবাজার", "উত্তর কুল", "চুকের বাজার", "বারোঠাকুরি", "আমলশিদ", "গণিপুর শাহী ঈদগাহ্", "কদুর বাজার", "হযরত শীতলং শাহ এর মাযার", "বরজানের সেতু", "কাজীরপাড়া", "পুকরা", "হাসিতলা", "দৌলতপুর", "গর্দিশপুর", "ইউপি বাজার", "মুন্সিবাজার", "হাজীগঞ্জ বাজার", "চেংগের বাজার", "কলাকুটা", "চেকপোস্ট বাজার", "হানিগ্রাম ব্রিজ", "লক্ষীরায়েরচক", "ছালেহপুর", "নগরকান্দি", "হাতিঢহর", "শাহজালালপুর", "কালীগঞ্জ বাজার", "ভাবনের সড়ক", "মরিচা যাত্রী চাউনি", "মাতারগ্রাম", "রসুলপুর", "সুরানন্দপুর", "কসকনকপুর গাজীরমোকাম", "মৌলভীচক গাড়ি স্টেশন", "আইয়র", "নুরপুর", "উয়াশার", "জিয়াপুর", "শরীফাবাদ", "নিজগ্রাম", "বাটইশাইল", "শাহবাগ", "ফতেহপুর", "কোনারগাও", "উজিরপুর", "বড়চালিয়া", "গড়রগ্রাম", "মাজরগ্রাম", "লাফাকোনা", "চিরপুর", "দক্ষিণ ভাগ", "কোনারবন্দ", "বড়পাথর", "কাদিপুর", "উত্তর বিপক", "আকাকল্যান", "ডালুরপার", "পিরোজপুর", "দক্ষিণ বিপক", "তিনঘরী", "খালপার", "লিয়াকতপুর", "পিয়াইপুর", "বদরপুর", "রায়গ্রাম", "চারিগ্রাম", "বড়বন্দ", "নওয়াগ্রাম", "তাহার প্রতাপপুর", "করইমুড়া", "পলাশপুর", "কাজলসার", "নীলাম্বরপুর", "কামালপুর", "ডেমারগ্রাম", "জামালপুর", "যশা", "সোনাপুর", "দুপড়িপার", "ইসলামপুর", "মাদারখাল", "বেউর", "লামারগ্রাম", "ষাইটশৌলা", "সাদারাশি", "আমবাড়ী", "ধলিগাও", "শেখপাড়া", "সদরপুর", "হলদিরপার", "রহিমখারচক", "হোসনাবাদ", "আনারশি", "ভরণসুলতানপুর", "উত্তরভাকরশাল", "ছবড়িয়া", "কান্দ্রিগাম", "সরিষা", "ভাকরশাল", "রারাই", "দরিয়াবাজ", "পশ্চিমবন্দ", "সুন্দরারচক", "লালগ্রাম", "সাতঘরি", "তিরাশী", "কেরাইয়া", "বাদেজমা", "গুয়াবাড়ি", "বড়বাড়ী", "সোনারগ্রাম", "ইছাপুর", "ব্রাহ্মণগ্রাম", "এলংজুরি", "মজলী", "দরিয়াপুর", "বারগাত্তা", "বাগপাড়া", "চানপুর", "দাশগ্রাম", "বলরামের চক", "নিয়াগুল", "নয়াগ্রাম", "মঙ্গলপুর", "মোহাম্মদপুর", "খলাদাপনিয়া", "বাল্লাহ", "একাপূর্বা", "তোফখানা", "ইসলামখানি", "চান্দেরচক", "চালিয়াকাপন", "জারুলতলা", "দাউদপুর", "সারংদেব", "আকাশমল্লিক", "দেওয়ানচক", "জামডহর", "চিনিরচক", "নুরনগর", "পইল", "মঙ্গলশাহ", "খিলোগ্রাম", "কোনাগ্রাম", "জামুরাইল", "মহিদপুর", "ছত্রীপাড়া", "পিল্লাকান্দি", "আনন্দপুর", "পরচক", "মাইজগ্রাম", "গদি রাশি", "ইনামতি", "মুমিনপুর", "খাদিমান", "বালিগ্রাম", "বুরহানপুর", "বরকতপুর", "বালিটেকা", "কাশিরচক", "মনসুরপুর", "খলাছড়া", "হাইলইসলামপুর", "মামরাখানি"];
@@ -331,18 +343,34 @@
           var opts='<option value="">স্ট্যান্ড বাছুন</option>'+standNames().map(function(n){
             return '<option value="'+esc2(n)+'">'+esc2(n)+'</option>';
           }).join('');
+          var lastB=null;
+          try{lastB=JSON.parse(localStorage.getItem('mtLastBooking')||'null')}catch(e){}
           var ov=modal('রাইড বুকিং',
-            '<label>আপনার নাম</label><input id="rbName" '+inp+'>'
+            (lastB&&lastB.from&&lastB.to
+              ?'<button id="rbAgain" style="width:100%;background:#10233f;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;margin-bottom:12px">🔁 আগের বুকিং আবার করুন: '+esc2(lastB.from)+' → '+esc2(lastB.to)+'</button>'
+              :'')
+            +'<p style="background:#fff7e0;border:1px solid #f0d48a;border-radius:12px;padding:10px 12px;margin:0 0 12px">'+FARE_NOTE+'</p>'
+            +'<label>আপনার নাম</label><input id="rbName" '+inp+'>'
             +'<label>মোবাইল নম্বর</label><input id="rbMobile" type="tel" '+inp+'>'
             +'<label>কোথা থেকে</label><select id="rbFrom" '+selInp+'>'+opts+'</select>'
             +'<label>কোথায় যাবেন</label><select id="rbTo" '+selInp+'>'+opts+'</select>'
             +'<label>কখন (তারিখ ও সময়)</label><input id="rbWhen" '+inp+' placeholder="যেমন: আজ বিকাল ৫টা">'
             +'<button id="rbSend" style="width:100%;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px">বুকিং পাঠান</button>');
+          if(lastB){
+            if(lastB.name)ov.querySelector('#rbName').value=lastB.name;
+            if(lastB.phone)ov.querySelector('#rbMobile').value=lastB.phone;
+            if(lastB.from)ov.querySelector('#rbFrom').value=lastB.from;
+            if(lastB.to)ov.querySelector('#rbTo').value=lastB.to;
+            if(lastB.when)ov.querySelector('#rbWhen').value=lastB.when;
+          }
+          var againBtn=ov.querySelector('#rbAgain');
+          if(againBtn)againBtn.onclick=function(){ov.querySelector('#rbSend').click()};
           ov.querySelector('#rbSend').onclick=function(){
             var g=function(id){return ov.querySelector('#'+id).value.trim()};
             if(!g('rbName')||!g('rbMobile')){alert('নাম আর মোবাইল নম্বর লিখুন।');return}
             if(!g('rbFrom')||!g('rbTo')){alert('কোথা থেকে আর কোথায় যাবেন — স্ট্যান্ড বাছুন।');return}
             var fromS=g('rbFrom'),toS=g('rbTo'),pName=g('rbName'),pPhone=g('rbMobile'),whenS=g('rbWhen');
+            try{localStorage.setItem('mtLastBooking',JSON.stringify({name:pName,phone:pPhone,from:fromS,to:toS,when:whenS}))}catch(e){}
             db.collection('submissions').add({type:'রাইড বুকিং',name:pName,phone:pPhone,
               message:'কোথা থেকে: '+fromS+' | কোথায়: '+toS+' | কখন: '+whenS,
               createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
@@ -370,7 +398,7 @@
                 }
               }).catch(function(){});
               var started=Date.now();
-              ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>ক্যাপ্টেন খোঁজা হচ্ছে…</strong></p><p>একটু অপেক্ষা করুন, এই পেজটা খোলা রাখুন।</p>';
+              ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>ক্যাপ্টেন খোঁজা হচ্ছে…</strong></p><p>একটু অপেক্ষা করুন, এই পেজটা খোলা রাখুন।</p><p style="background:#fff7e0;border:1px solid #f0d48a;border-radius:12px;padding:10px 12px">'+FARE_NOTE+'</p>';
               var timer=setInterval(function(){
                 if(!document.body.contains(ov)){clearInterval(timer);return}
                 ref.get().then(function(doc){
@@ -381,6 +409,7 @@
                       +'<p>ক্যাপ্টেন: <strong>'+esc2(d.driverName)+'</strong><br>মোবাইল: '+esc2(d.driverPhone)+'</p>'
                       +'<a href="tel:'+esc2(d.driverPhone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:800">ফোন করুন</a>'
                       +'<h3 style="margin:18px 0 6px">💬 ক্যাপ্টেনের সঙ্গে চ্যাট</h3>'
+                      +'<p style="background:#fff7e0;border:1px solid #f0d48a;border-radius:12px;padding:10px 12px;margin:0 0 10px">'+FARE_NOTE+'</p>'
                       +'<div id="rideChatList" style="min-height:60px"><p>লোড হচ্ছে…</p></div>'
                       +'<textarea id="rideChatText" rows="2" maxlength="500" placeholder="বার্তা লিখুন" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;font-size:16px;margin-top:10px"></textarea>'
                       +'<button id="rideChatSend" style="width:100%;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;margin-top:8px">পাঠান</button>';
@@ -470,7 +499,8 @@
 
         var driverCardHtml=function(d){
           return '<div style="border:1px solid #e6ebf5;border-radius:14px;padding:14px;margin:10px 0">'
-            +'<strong style="font-size:17px">'+esc2(d.name)+'</strong>'
+            +onlineBadge(d)+' <strong style="font-size:17px">'+esc2(d.name)+'</strong>'
+            +(d.standName?'<p style="margin:6px 0">'+esc2(d.standName)+'</p>':'')
             +'<p style="margin:6px 0">'+esc2(d.message)+'</p></div>';
         };
         var openDriverFinder=function(){
@@ -485,7 +515,7 @@
             var box=ov.querySelector('#dfList');
             if(all===null){box.innerHTML='<p>লোড হচ্ছে…</p>';return}
             var stand=ov.querySelector('#dfStand').value;
-            var list=all.filter(function(d){return !stand||String(d.message||'').indexOf(stand)>=0});
+            var list=sortOnlineFirst(all.filter(function(d){return !stand||String(d.message||'').indexOf(stand)>=0||d.standName===stand}));
             box.innerHTML=list.length?list.map(driverCardHtml).join('')
               :(stand?'<p>এই স্ট্যান্ডে এখনো কোনো অনুমোদিত ক্যাপ্টেন নেই।</p>':'<p>এখনো কোনো অনুমোদিত ক্যাপ্টেন নেই।</p>');
           };
@@ -590,6 +620,48 @@
         };
         document.body.appendChild(menuBtn);
         // সবার চোখে পড়া আয়ের কার্ড: পেজের উপরে, মেনু খুলতে হবে না
+        // এখন কতজন ক্যাপ্টেন অনলাইনে — যাত্রী, ক্যাপ্টেন, সবাই দেখবেন
+        var onlineBanner=document.createElement('section');
+        onlineBanner.setAttribute('aria-label','অনলাইন ক্যাপ্টেন');
+        onlineBanner.style.cssText='max-width:980px;margin:16px auto 0;padding:0 16px;box-sizing:border-box;font-family:sans-serif';
+        onlineBanner.innerHTML='<div id="mtOnlineBanner" style="background:#e8f6ec;border:1px solid #bfe3cc;border-radius:14px;padding:12px 16px;font-weight:800;color:#10233f">ক্যাপ্টেনদের অবস্থা দেখা হচ্ছে…</div>';
+        var mainForBanner=document.querySelector('main');
+        if(mainForBanner&&mainForBanner.parentNode)mainForBanner.parentNode.insertBefore(onlineBanner,mainForBanner);
+        else document.body.insertBefore(onlineBanner,document.body.firstChild);
+        var loadOnlineBanner=function(){
+          db.collection('content').get().then(function(snap){
+            var total=0,on=0;
+            snap.forEach(function(doc){
+              if(doc.id.indexOf('driver_')!==0)return;
+              total++; if(captainOnline(doc.data()))on++;
+            });
+            var el=document.getElementById('mtOnlineBanner');
+            if(el)el.innerHTML=on>0
+              ?'🟢 এখন <strong>'+on+'জন ক্যাপ্টেন অনলাইনে</strong> আছেন — রাইড ডাকলে কাছের ক্যাপ্টেন আগে পাবেন।'
+              :'⚪ এখন কোনো ক্যাপ্টেন অনলাইনে নেই। রাইড ডাকলে অনুরোধ যাবে, কেউ অনলাইন হলেই দেখবেন।';
+          }).catch(function(){});
+        };
+        loadOnlineBanner(); setInterval(loadOnlineBanner,60000);
+
+        // ওয়েবে ক্যাপ্টেন অনলাইন সুইচ: লগইন থাকলে অবস্থা সার্ভারে লেখা হয়
+        var writeWebOnline=function(on){
+          var mob=''; try{mob=(localStorage.getItem('mtMobile')||'').replace(/\D/g,'')}catch(e){}
+          if(!mob||!(auth&&auth.currentUser))return;
+          db.collection('content').doc('driver_'+mob)
+            .set({online:!!on,lastSeenMs:Date.now()},{merge:true})
+            .then(loadOnlineBanner).catch(function(){});
+        };
+        var sw=document.getElementById('onlineSwitch');
+        if(sw)sw.addEventListener('click',function(){
+          setTimeout(function(){writeWebOnline(sw.getAttribute('aria-checked')==='true')},50);
+        });
+        var goBtn=document.getElementById('goOnline');
+        if(goBtn)goBtn.addEventListener('click',function(){setTimeout(function(){writeWebOnline(true)},50)});
+        setInterval(function(){
+          var s2=document.getElementById('onlineSwitch');
+          if(s2&&s2.getAttribute('aria-checked')==='true')writeWebOnline(true);
+        },5*60*1000);
+
         var incomeSec=document.createElement('section');
         incomeSec.setAttribute('aria-label','প্রিমিয়াম ক্যাপ্টেন ও বিজ্ঞাপন');
         incomeSec.style.cssText='display:flex;gap:10px;max-width:980px;margin:16px auto;padding:0 16px;box-sizing:border-box;font-family:sans-serif';
